@@ -1,0 +1,798 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>매일경제 × 김진서: 찰떡궁합 매칭 리포트</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    
+    <!-- FontAwesome for Icons (No SVG Graphics) -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <!-- Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700;900&display=swap" rel="stylesheet">
+
+    <!-- Required Placeholder Comments -->
+    <!-- Chosen Palette: MK Orange (#F37021) as primary, Warm Greys and White for background. Complies with 'calm harmony' inspiration. -->
+    
+    <!-- Application Structure Plan: 
+         1. Hero Section: Introduces the concept of a 'Matching Report'.
+         2. Section 01 (Match Index): Uses a large Gauge Chart to visually prove compatibility.
+         3. Section 02 (Core Keywords): Interactive cards showing the 'bridge' between legacy media and new media skills.
+         4. Section 03 (Solution): A dashboard-style section with a Radar Chart for channel analysis and a functional 'Balance Game' prototype to demonstrate content planning skills.
+         5. Footer: Call to action with specific deadline.
+         Structure chosen to guide the recruiter from 'First Impression' -> 'Logic/Skill' -> 'Practical Application'.
+    -->
+
+    <!-- Visualization & Content Choices:
+         1. Match Index: Chart.js Doughnut -> Goal: Inform/Impact -> Visualizes the 99.9% match immediately.
+         2. SNS Analysis: Chart.js Radar -> Goal: Compare -> Shows current state vs. potential growth with the candidate.
+         3. Balance Game: HTML/JS Interactive Buttons -> Goal: Engage/Demo -> Proves 'Participation Tech' capability directly in the browser.
+         4. No SVG/Mermaid used. All visuals are HTML/CSS or Canvas.
+    -->
+
+    <!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        mk: {
+                            orange: '#F37021', // Maeil Business Newspaper Brand Color
+                            dark: '#D95C16',
+                            light: '#FFF0E6'
+                        },
+                        neutral: {
+                            bg: '#FAFAFA',
+                            card: '#FFFFFF',
+                            text: '#333333',
+                            muted: '#767676'
+                        }
+                    },
+                    fontFamily: {
+                        sans: ['Noto Sans KR', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Chart Container Styling per Requirements */
+        .chart-container {
+            position: relative;
+            width: 100%;
+            max-width: 600px;
+            margin-left: auto;
+            margin-right: auto;
+            height: 300px;
+            max-height: 400px;
+        }
+        
+        @media (min-width: 768px) {
+            .chart-container {
+                height: 350px;
+            }
+        }
+
+        .chart-container-large {
+            position: relative;
+            width: 100%;
+            max-width: 500px;
+            margin-left: auto;
+            margin-right: auto;
+            height: 400px;
+            max-height: 500px;
+        }
+
+        /* Custom Utilities */
+        .glass-card {
+            background: rgba(255, 255, 255, 0.9);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(243, 112, 33, 0.1);
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -1px rgba(0, 0, 0, 0.03);
+        }
+
+        .mk-gradient-text {
+            background: linear-gradient(135deg, #F37021 0%, #FF9F5B 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        
+        .nav-active {
+            color: #F37021 !important;
+            font-weight: 700;
+            border-bottom: 2px solid #F37021;
+        }
+
+        body {
+            background-color: #FAFAFA;
+            color: #333;
+            overflow-x: hidden;
+            scroll-behavior: smooth;
+        }
+        
+        /* Animation Classes */
+        .fade-in-up {
+            animation: fadeInUp 0.8s ease-out forwards;
+            opacity: 0;
+            transform: translateY(20px);
+        }
+        
+        @keyframes fadeInUp {
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+    </style>
+</head>
+<body class="antialiased">
+
+    <!-- Navigation -->
+    <nav class="fixed top-0 w-full z-50 bg-white/95 backdrop-blur-sm border-b border-gray-100 shadow-sm">
+        <div class="container mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-16">
+                <div class="flex items-center space-x-2">
+                    <div class="w-8 h-8 bg-mk-orange rounded-full flex items-center justify-center text-white font-bold">M</div>
+                    <span class="font-bold text-xl tracking-tight">매일경제 <span class="text-mk-orange">×</span> 김진서</span>
+                </div>
+                <div class="hidden md:flex space-x-8">
+                    <a href="#match-index" class="nav-link text-gray-600 hover:text-mk-orange transition-colors py-2" onclick="setActiveNav(this)">MATCH INDEX</a>
+                    <a href="#core-keywords" class="nav-link text-gray-600 hover:text-mk-orange transition-colors py-2" onclick="setActiveNav(this)">CORE KEYWORDS</a>
+                    <a href="#solution" class="nav-link text-gray-600 hover:text-mk-orange transition-colors py-2" onclick="setActiveNav(this)">SOLUTION</a>
+                </div>
+                <!-- Mobile Menu Button (Icon Only) -->
+                <div class="md:hidden">
+                    <button id="mobile-menu-btn" class="text-gray-600 hover:text-mk-orange">
+                        <i class="fas fa-bars text-2xl"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+        <!-- Mobile Menu -->
+        <div id="mobile-menu" class="hidden md:hidden bg-white border-t border-gray-100">
+            <a href="#match-index" class="block px-4 py-3 text-gray-600 hover:bg-mk-light hover:text-mk-orange" onclick="setActiveNav(this)">MATCH INDEX</a>
+            <a href="#core-keywords" class="block px-4 py-3 text-gray-600 hover:bg-mk-light hover:text-mk-orange" onclick="setActiveNav(this)">CORE KEYWORDS</a>
+            <a href="#solution" class="block px-4 py-3 text-gray-600 hover:bg-mk-light hover:text-mk-orange" onclick="setActiveNav(this)">SOLUTION</a>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <header class="relative pt-32 pb-20 lg:pt-48 lg:pb-32 overflow-hidden">
+        <div class="container mx-auto px-4 text-center relative z-10">
+            <div class="inline-block px-4 py-1.5 mb-6 rounded-full bg-mk-light text-mk-orange font-semibold text-sm tracking-wide uppercase fade-in-up" style="animation-delay: 0.1s;">
+                대학생 서포터즈 지원 리포트
+            </div>
+            <h1 class="text-4xl md:text-6xl lg:text-7xl font-black mb-6 leading-tight fade-in-up" style="animation-delay: 0.2s;">
+                매일경제와 김진서의<br>
+                <span class="mk-gradient-text">찰떡궁합 매칭 리포트</span>
+            </h1>
+            <p class="text-lg md:text-xl text-neutral-muted max-w-2xl mx-auto mb-10 fade-in-up" style="animation-delay: 0.3s;">
+                줄글로 다 보여드리지 못한 <strong>'기획력'</strong>과 <strong>'제작 기술력'</strong>.<br>
+                이 웹사이트를 통해 시각적으로 증명하겠습니다.
+            </p>
+            <div class="flex justify-center space-x-4 fade-in-up" style="animation-delay: 0.4s;">
+                <a href="#match-index" class="px-8 py-3 bg-mk-orange text-white rounded-lg font-bold shadow-lg hover:bg-mk-dark transition-transform transform hover:-translate-y-1">
+                    분석 결과 보기 <i class="fas fa-arrow-down ml-2"></i>
+                </a>
+            </div>
+        </div>
+        
+        <!-- Decorative Background Elements (CSS Shapes) -->
+        <div class="absolute top-0 left-0 w-full h-full overflow-hidden -z-10 opacity-30">
+            <div class="absolute top-10 left-10 w-64 h-64 bg-mk-light rounded-full mix-blend-multiply filter blur-xl opacity-70 animate-blob"></div>
+            <div class="absolute top-10 right-10 w-64 h-64 bg-orange-100 rounded-full mix-blend-multiply filter blur-xl opacity-70 animate-blob animation-delay-2000"></div>
+            <div class="absolute -bottom-32 left-1/2 w-64 h-64 bg-yellow-50 rounded-full mix-blend-multiply filter blur-xl opacity-70 animate-blob animation-delay-4000"></div>
+        </div>
+    </header>
+
+    <!-- SECTION 01: MATCH INDEX -->
+    <section id="match-index" class="py-20 bg-white">
+        <div class="container mx-auto px-4">
+            <div class="text-center mb-16">
+                <h2 class="text-3xl font-bold mb-4">SECTION 01. MATCH INDEX</h2>
+                <div class="w-16 h-1 bg-mk-orange mx-auto mb-6"></div>
+                <p class="text-neutral-muted max-w-2xl mx-auto">
+                    데이터로 분석한 매일경제와 지원자의 적합도입니다.<br>
+                    매일경제가 추구하는 '신뢰'와 '혁신'의 가치에 부합하는 인재임을 증명합니다.
+                </p>
+            </div>
+
+            <div class="flex flex-col md:flex-row items-center justify-center gap-12">
+                <!-- Gauge Chart -->
+                <div class="w-full md:w-1/2 flex justify-center">
+                    <div class="chart-container-large relative">
+                        <canvas id="matchGaugeChart"></canvas>
+                        <!-- Center Text Overlay -->
+                        <div class="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 text-center">
+                            <span class="text-5xl md:text-6xl font-black text-mk-orange" id="gaugeValue">0%</span>
+                            <p class="text-sm font-semibold text-gray-500 mt-2">궁합 지수</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Text Content -->
+                <div class="w-full md:w-1/2 space-y-8">
+                    <div class="glass-card p-6 rounded-2xl border-l-4 border-mk-orange hover:shadow-lg transition-shadow">
+                        <h3 class="text-xl font-bold mb-2 flex items-center">
+                            <i class="fas fa-check-circle text-mk-orange mr-3"></i> 99.9%의 준비된 역량
+                        </h3>
+                        <p class="text-gray-600 leading-relaxed">
+                            경제 상식, 콘텐츠 제작 능력, 트렌드 분석력까지.<br>
+                            매일경제 서포터즈 활동에 필요한 핵심 역량을 이미 갖추고 있습니다.
+                        </p>
+                    </div>
+
+                    <div class="glass-card p-6 rounded-2xl border-l-4 border-gray-300 hover:border-mk-orange transition-colors group cursor-pointer" onclick="togglePassionDetails()">
+                        <h3 class="text-xl font-bold mb-2 flex items-center group-hover:text-mk-orange transition-colors">
+                            <i class="fas fa-plus-circle text-gray-400 group-hover:text-mk-orange mr-3 transition-colors"></i> 나머지 0.1%의 비밀
+                        </h3>
+                        <p class="text-gray-600 leading-relaxed">
+                            완벽한 100%가 아닌 99.9%인 이유.<br>
+                            나머지 0.1%는 <strong>'매일경제 서포터즈 활동을 통해 채워나갈 열정'</strong>입니다.
+                        </p>
+                        <div id="passion-detail" class="hidden mt-4 pt-4 border-t border-gray-100 text-sm text-mk-dark">
+                            "완성된 인재보다는 성장하는 인재가 되겠습니다. 
+                            현장에서 직접 발로 뛰며 0.1%의 화룡점정을 찍겠습니다."
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- SECTION 02: CORE KEYWORD -->
+    <section id="core-keywords" class="py-20 bg-neutral-bg">
+        <div class="container mx-auto px-4">
+            <div class="text-center mb-16">
+                <h2 class="text-3xl font-bold mb-4">SECTION 02. CORE KEYWORD</h2>
+                <div class="w-16 h-1 bg-mk-orange mx-auto mb-6"></div>
+                <p class="text-neutral-muted max-w-2xl mx-auto">
+                    매일경제의 전통과 저의 강점을 연결하는 핵심 고리입니다.<br>
+                    서로 다른 두 가치가 만나 폭발적인 시너지를 냅니다.
+                </p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                <!-- Keyword Card 1 -->
+                <div class="glass-card rounded-2xl overflow-hidden hover:-translate-y-2 transition-transform duration-300">
+                    <div class="bg-gradient-to-r from-gray-800 to-gray-900 p-6 text-white">
+                        <div class="flex justify-between items-start">
+                            <div>
+                                <span class="text-xs font-bold text-mk-orange tracking-widest uppercase mb-1 block">Connection 01</span>
+                                <h3 class="text-2xl font-bold">60년의 신뢰 × 60초의 감각</h3>
+                            </div>
+                            <i class="fas fa-hourglass-half text-3xl text-gray-500"></i>
+                        </div>
+                    </div>
+                    <div class="p-8">
+                        <div class="flex items-center justify-between mb-8 text-sm font-semibold text-gray-500">
+                            <span>Deep News</span>
+                            <div class="flex-1 h-px bg-gray-200 mx-4"></div>
+                            <span>Short Form</span>
+                        </div>
+                        
+                        <!-- Interactive Comparison -->
+                        <div class="relative bg-gray-100 rounded-xl p-2 mb-6 select-none">
+                            <div class="flex text-center text-sm font-bold relative z-10">
+                                <button onclick="setKeywordTab(1, 'left')" id="kw1-btn-left" class="w-1/2 py-2 rounded-lg transition-colors text-white">
+                                    매일경제 기사
+                                </button>
+                                <button onclick="setKeywordTab(1, 'right')" id="kw1-btn-right" class="w-1/2 py-2 rounded-lg transition-colors text-gray-500">
+                                    김진서의 숏폼
+                                </button>
+                            </div>
+                            <!-- Background slider pill -->
+                            <div id="kw1-pill" class="absolute top-2 left-2 w-[calc(50%-8px)] h-[calc(100%-16px)] bg-mk-orange rounded-lg transition-all duration-300 -z-0"></div>
+                        </div>
+
+                        <div id="kw1-content" class="min-h-[100px] text-gray-700 text-sm leading-relaxed bg-white p-4 rounded-lg border border-gray-100">
+                            <!-- Dynamic Content Inserted via JS -->
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Keyword Card 2 -->
+                <div class="glass-card rounded-2xl overflow-hidden hover:-translate-y-2 transition-transform duration-300">
+                    <div class="bg-gradient-to-r from-gray-800 to-gray-900 p-6 text-white">
+                        <div class="flex justify-between items-start">
+                            <div>
+                                <span class="text-xs font-bold text-mk-orange tracking-widest uppercase mb-1 block">Connection 02</span>
+                                <h3 class="text-2xl font-bold">정확한 정보 × 참여형 기술</h3>
+                            </div>
+                            <i class="fas fa-fingerprint text-3xl text-gray-500"></i>
+                        </div>
+                    </div>
+                    <div class="p-8">
+                        <p class="text-gray-600 mb-6 text-sm">
+                            일방향적인 정보 전달을 넘어, 독자가 직접 참여하고 결과를 확인하는 
+                            <strong>'인터랙티브 뉴스'</strong>를 구현합니다.
+                        </p>
+                        
+                        <!-- Interactive Process Demo -->
+                        <div class="space-y-3">
+                            <div class="flex items-center p-3 border border-gray-200 rounded-lg hover:border-mk-orange hover:bg-orange-50 transition-colors cursor-pointer group">
+                                <div class="w-10 h-10 rounded-full bg-gray-100 group-hover:bg-mk-orange text-gray-500 group-hover:text-white flex items-center justify-center transition-colors">
+                                    <i class="fas fa-database"></i>
+                                </div>
+                                <div class="ml-4">
+                                    <h4 class="font-bold text-sm">Fact Check</h4>
+                                    <p class="text-xs text-gray-500">매경의 정확한 경제 데이터 수집</p>
+                                </div>
+                            </div>
+                            <div class="flex justify-center text-gray-300">
+                                <i class="fas fa-arrow-down"></i>
+                            </div>
+                            <div class="flex items-center p-3 border border-gray-200 rounded-lg hover:border-mk-orange hover:bg-orange-50 transition-colors cursor-pointer group">
+                                <div class="w-10 h-10 rounded-full bg-gray-100 group-hover:bg-mk-orange text-gray-500 group-hover:text-white flex items-center justify-center transition-colors">
+                                    <i class="fas fa-gamepad"></i>
+                                </div>
+                                <div class="ml-4">
+                                    <h4 class="font-bold text-sm">Gamification</h4>
+                                    <p class="text-xs text-gray-500">자가진단/퀴즈 형태로 가공</p>
+                                </div>
+                            </div>
+                            <div class="flex justify-center text-gray-300">
+                                <i class="fas fa-arrow-down"></i>
+                            </div>
+                            <div class="flex items-center p-3 border-2 border-mk-orange bg-orange-50 rounded-lg">
+                                <div class="w-10 h-10 rounded-full bg-mk-orange text-white flex items-center justify-center animate-pulse">
+                                    <i class="fas fa-chart-line"></i>
+                                </div>
+                                <div class="ml-4">
+                                    <h4 class="font-bold text-sm text-mk-dark">Viral & Insight</h4>
+                                    <p class="text-xs text-gray-600">자발적 공유 및 독자 유입 증대</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- SECTION 03: SOLUTION -->
+    <section id="solution" class="py-20 bg-white">
+        <div class="container mx-auto px-4">
+            <div class="text-center mb-16">
+                <h2 class="text-3xl font-bold mb-4">SECTION 03. SOLUTION</h2>
+                <div class="w-16 h-1 bg-mk-orange mx-auto mb-6"></div>
+                <p class="text-neutral-muted max-w-2xl mx-auto">
+                    콘텐츠 마케터의 시선으로 매일경제를 분석하고, 
+                    <span class="text-mk-orange font-bold">실현 가능한 솔루션</span>을 제안합니다.
+                </p>
+            </div>
+
+            <!-- Tab Navigation -->
+            <div class="flex justify-center mb-10">
+                <div class="bg-gray-100 p-1 rounded-xl inline-flex">
+                    <button onclick="switchSolutionTab('analysis')" id="tab-analysis" class="px-6 py-2 rounded-lg text-sm font-bold bg-white text-mk-orange shadow-sm transition-all">
+                        SNS 채널 분석
+                    </button>
+                    <button onclick="switchSolutionTab('proposal')" id="tab-proposal" class="px-6 py-2 rounded-lg text-sm font-bold text-gray-500 hover:text-gray-700 transition-all">
+                        NEW 포맷 제안
+                    </button>
+                </div>
+            </div>
+
+            <!-- Content: Analysis -->
+            <div id="content-analysis" class="block animate-fade-in">
+                <div class="flex flex-col lg:flex-row gap-12 items-center">
+                    <div class="w-full lg:w-1/2">
+                        <div class="chart-container">
+                            <canvas id="radarChart"></canvas>
+                        </div>
+                    </div>
+                    <div class="w-full lg:w-1/2">
+                        <div class="space-y-6">
+                            <div class="glass-card p-5 rounded-xl border border-gray-100">
+                                <h4 class="font-bold text-lg mb-2 text-mk-dark">Current Status (AS-IS)</h4>
+                                <ul class="list-disc list-inside text-sm text-gray-600 space-y-1">
+                                    <li>압도적인 정보의 <strong>신뢰도와 정확성</strong></li>
+                                    <li>방대한 경제 데이터 보유</li>
+                                    <li>텍스트 위주의 정보 전달로 20대 접근성 다소 부족</li>
+                                </ul>
+                            </div>
+                            <div class="glass-card p-5 rounded-xl border border-mk-orange bg-orange-50/50">
+                                <h4 class="font-bold text-lg mb-2 text-mk-orange">With Kim Jin-seo (TO-BE)</h4>
+                                <ul class="list-disc list-inside text-sm text-gray-600 space-y-1">
+                                    <li><strong>트렌디한 포맷</strong>으로 2030 유입 확대</li>
+                                    <li>참여형 콘텐츠로 <strong>Engagement(반응률)</strong> 극대화</li>
+                                    <li>서포터즈 활동을 통한 바이럴 마케팅 강화</li>
+                                </ul>
+                            </div>
+                            <div class="p-4 bg-gray-50 rounded-lg text-center text-sm text-gray-500">
+                                <i class="fas fa-info-circle mr-2"></i> 위 데이터는 자체 분석에 기반한 정성적 지표입니다.
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Content: Proposal (Balance Game) -->
+            <div id="content-proposal" class="hidden animate-fade-in">
+                <div class="max-w-4xl mx-auto">
+                    <div class="flex flex-col md:flex-row gap-8">
+                        <!-- Left: Concept Description -->
+                        <div class="w-full md:w-1/3">
+                            <h3 class="text-2xl font-bold mb-4">제안: 경제 밸런스 게임</h3>
+                            <p class="text-gray-600 mb-6 text-sm leading-relaxed">
+                                "어려운 경제 뉴스, 게임처럼 즐길 수 없을까?"<br><br>
+                                복잡한 경제 이슈를 A vs B의 양자택일 구도로 단순화하여, 
+                                독자의 클릭을 유도하고 자연스럽게 관련 기사(Insight)를 
+                                학습하게 만드는 <strong>Lock-in 전략</strong> 콘텐츠입니다.
+                            </p>
+                            <div class="bg-mk-light p-4 rounded-lg">
+                                <h5 class="text-xs font-bold text-mk-orange uppercase mb-2">Expected Effect</h5>
+                                <div class="flex items-center space-x-2 text-sm font-semibold text-gray-700">
+                                    <i class="fas fa-mouse-pointer text-mk-orange"></i>
+                                    <span>클릭률(CTR) 150% 증가 예상</span>
+                                </div>
+                                <div class="flex items-center space-x-2 text-sm font-semibold text-gray-700 mt-2">
+                                    <i class="fas fa-clock text-mk-orange"></i>
+                                    <span>체류 시간 증대</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Right: Interactive Demo -->
+                        <div class="w-full md:w-2/3">
+                            <div class="bg-gray-900 rounded-2xl p-6 md:p-8 text-white relative overflow-hidden shadow-2xl">
+                                <!-- Mobile Frame Decoration -->
+                                <div class="absolute top-0 left-0 w-full h-2 bg-gradient-to-r from-blue-500 via-purple-500 to-pink-500"></div>
+                                
+                                <div class="text-center mb-6">
+                                    <span class="bg-mk-orange text-xs font-bold px-2 py-1 rounded text-white">INTERACTIVE DEMO</span>
+                                    <h4 class="text-xl font-bold mt-2">오늘의 경제 밸런스</h4>
+                                    <p class="text-gray-400 text-sm">당신의 투자 성향은?</p>
+                                </div>
+
+                                <div class="grid grid-cols-2 gap-4 mb-6">
+                                    <button onclick="playGame('A')" id="btn-option-a" class="bg-gray-800 hover:bg-gray-700 border-2 border-gray-700 hover:border-blue-400 p-6 rounded-xl transition-all group h-40 flex flex-col items-center justify-center">
+                                        <i class="fas fa-chart-line text-3xl mb-3 text-blue-400 group-hover:scale-110 transition-transform"></i>
+                                        <span class="font-bold block">고위험 고수익</span>
+                                        <span class="text-xs text-gray-400 mt-1">코인/주식 단타</span>
+                                        <div id="stat-a" class="hidden mt-2 text-blue-400 font-black text-xl">32%</div>
+                                    </button>
+
+                                    <button onclick="playGame('B')" id="btn-option-b" class="bg-gray-800 hover:bg-gray-700 border-2 border-gray-700 hover:border-pink-400 p-6 rounded-xl transition-all group h-40 flex flex-col items-center justify-center">
+                                        <i class="fas fa-piggy-bank text-3xl mb-3 text-pink-400 group-hover:scale-110 transition-transform"></i>
+                                        <span class="font-bold block">안전 제일</span>
+                                        <span class="text-xs text-gray-400 mt-1">적금/채권</span>
+                                        <div id="stat-b" class="hidden mt-2 text-pink-400 font-black text-xl">68%</div>
+                                    </button>
+                                </div>
+
+                                <div id="game-result" class="hidden bg-gray-800 p-4 rounded-lg text-center animate-pulse">
+                                    <p class="text-sm text-gray-300 mb-2">👇 김진서의 해설 보러가기</p>
+                                    <div class="text-mk-orange font-bold">
+                                        "금리 인상기, 채권 투자가 정답일까?" <i class="fas fa-chevron-right ml-1"></i>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="bg-gray-900 text-white py-16">
+        <div class="container mx-auto px-4 text-center">
+            <h2 class="text-2xl md:text-3xl font-bold mb-6">
+                이 궁합의 완성을 위해<br>
+                <span class="text-mk-orange">2026.2.24</span>까지 간절히 기다리겠습니다.
+            </h2>
+            <div class="w-12 h-1 bg-gray-700 mx-auto mb-8"></div>
+            <p class="text-gray-500 mb-8">
+                매일경제 대학생 서포터즈 지원자<br>
+                <strong>김 진 서</strong>
+            </p>
+            <div class="flex justify-center space-x-6 text-2xl">
+                <!-- Social Icons Placeholder -->
+                <a href="#" class="text-gray-400 hover:text-white transition-colors"><i class="fab fa-instagram"></i></a>
+                <a href="#" class="text-gray-400 hover:text-white transition-colors"><i class="fab fa-youtube"></i></a>
+                <a href="#" class="text-gray-400 hover:text-white transition-colors"><i class="fas fa-envelope"></i></a>
+            </div>
+            <p class="text-gray-700 text-xs mt-10">
+                &copy; 2026 Jin-seo Kim. All rights reserved. Designed for MK Supporters Application.
+            </p>
+        </div>
+    </footer>
+
+    <!-- JavaScript Logic -->
+    <script>
+        // --- State Management ---
+        const state = {
+            gaugeValue: 0,
+            targetValue: 99.9,
+            keywordTab: 'left', // 'left' or 'right'
+            gamePlayed: false
+        };
+
+        // --- Chart 1: Match Index Gauge ---
+        const initGaugeChart = () => {
+            const ctx = document.getElementById('matchGaugeChart').getContext('2d');
+            
+            const gaugeChart = new Chart(ctx, {
+                type: 'doughnut',
+                data: {
+                    labels: ['Matching', 'Passion'],
+                    datasets: [{
+                        data: [0, 100], // Start at 0
+                        backgroundColor: [
+                            '#F37021', // MK Orange
+                            '#E5E7EB'  // Gray-200
+                        ],
+                        borderWidth: 0,
+                        hoverOffset: 4
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    cutout: '80%', // Thinner ring for modern look
+                    animation: {
+                        animateScale: true,
+                        animateRotate: true,
+                        duration: 2000,
+                        easing: 'easeOutQuart'
+                    },
+                    plugins: {
+                        legend: { display: false },
+                        tooltip: {
+                            enabled: true,
+                            backgroundColor: 'rgba(51, 51, 51, 0.9)',
+                            callbacks: {
+                                label: function(context) {
+                                    return context.label + ': ' + context.raw + '%';
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+
+            // Animate Value Count Up
+            let startTime = null;
+            const duration = 2000;
+
+            const animateValue = (timestamp) => {
+                if (!startTime) startTime = timestamp;
+                const progress = timestamp - startTime;
+                const percent = Math.min(progress / duration, 1);
+                
+                // Ease out quart
+                const ease = 1 - Math.pow(1 - percent, 4);
+                
+                const currentVal = (state.targetValue * ease).toFixed(1);
+                
+                // Update text
+                document.getElementById('gaugeValue').innerText = currentVal + '%';
+                
+                // Update Chart
+                gaugeChart.data.datasets[0].data = [currentVal, 100 - currentVal];
+                gaugeChart.update();
+
+                if (progress < duration) {
+                    requestAnimationFrame(animateValue);
+                }
+            };
+
+            requestAnimationFrame(animateValue);
+        };
+
+        // --- Chart 2: Radar Chart (Analysis) ---
+        let radarChartInstance = null;
+
+        const initRadarChart = () => {
+            const ctx = document.getElementById('radarChart').getContext('2d');
+            
+            radarChartInstance = new Chart(ctx, {
+                type: 'radar',
+                data: {
+                    labels: ['신뢰도', '정보량', '트렌드', '참여도(Engagement)', '확산성(Viral)'],
+                    datasets: [{
+                        label: 'MK Current (AS-IS)',
+                        data: [95, 98, 60, 50, 65],
+                        fill: true,
+                        backgroundColor: 'rgba(156, 163, 175, 0.2)', // Gray
+                        borderColor: 'rgb(156, 163, 175)',
+                        pointBackgroundColor: 'rgb(156, 163, 175)',
+                        pointBorderColor: '#fff',
+                        pointHoverBackgroundColor: '#fff',
+                        pointHoverBorderColor: 'rgb(156, 163, 175)'
+                    }, {
+                        label: 'With Jin-seo (TO-BE)',
+                        data: [95, 98, 90, 95, 92], // Boosted stats
+                        fill: true,
+                        backgroundColor: 'rgba(243, 112, 33, 0.2)', // MK Orange
+                        borderColor: '#F37021',
+                        pointBackgroundColor: '#F37021',
+                        pointBorderColor: '#fff',
+                        pointHoverBackgroundColor: '#fff',
+                        pointHoverBorderColor: '#F37021'
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    elements: {
+                        line: { borderWidth: 3 }
+                    },
+                    scales: {
+                        r: {
+                            angleLines: { color: 'rgba(0,0,0,0.1)' },
+                            grid: { color: 'rgba(0,0,0,0.1)' },
+                            pointLabels: {
+                                font: {
+                                    size: 12,
+                                    family: "'Noto Sans KR', sans-serif",
+                                    weight: 'bold'
+                                },
+                                color: '#555'
+                            },
+                            suggestedMin: 0,
+                            suggestedMax: 100,
+                            ticks: { display: false } // Hide numbers for cleaner look
+                        }
+                    },
+                    plugins: {
+                        legend: {
+                            position: 'bottom',
+                            labels: {
+                                padding: 20,
+                                font: { family: "'Noto Sans KR', sans-serif" }
+                            }
+                        }
+                    }
+                }
+            });
+        };
+
+        // --- Interactions ---
+
+        // 1. Navigation Active State (Fixing ReferenceError)
+        function setActiveNav(el) {
+            // Remove active classes from all links
+            const links = document.querySelectorAll('.nav-link, #mobile-menu a');
+            links.forEach(link => {
+                link.classList.remove('nav-active', 'text-mk-orange');
+                link.classList.add('text-gray-600');
+            });
+            
+            // Add active classes to the clicked link
+            el.classList.add('nav-active', 'text-mk-orange');
+            el.classList.remove('text-gray-600');
+
+            // Close mobile menu if open
+            const mobileMenu = document.getElementById('mobile-menu');
+            if (!mobileMenu.classList.contains('hidden')) {
+                mobileMenu.classList.add('hidden');
+            }
+        }
+
+        // 2. Toggle Passion Details
+        function togglePassionDetails() {
+            const el = document.getElementById('passion-detail');
+            el.classList.toggle('hidden');
+        }
+
+        // 3. Keyword Tab System
+        const kw1Content = {
+            left: `
+                <strong class="text-mk-dark">"깊이 있는 60년의 통찰"</strong><br><br>
+                매일경제는 대한민국 경제 발전과 함께해온 
+                방대한 데이터 아카이브를 보유하고 있습니다. 
+                이것은 단순한 뉴스가 아닌 역사의 기록입니다.
+            `,
+            right: `
+                <strong class="text-mk-dark">"60초 안에 사로잡는 임팩트"</strong><br><br>
+                깊이 있는 정보를 숏폼 문법으로 재해석합니다.
+                핵심만 요약한 카드뉴스, 1분 컷 경제 해설 영상으로
+                엄지족(MZ)들의 시선을 매일경제로 모으겠습니다.
+            `
+        };
+
+        function setKeywordTab(id, side) {
+            const pill = document.getElementById(`kw${id}-pill`);
+            const btnLeft = document.getElementById(`kw${id}-btn-left`);
+            const btnRight = document.getElementById(`kw${id}-btn-right`);
+            const content = document.getElementById(`kw${id}-content`);
+
+            if (side === 'left') {
+                pill.style.left = '4px'; // small offset
+                btnLeft.classList.add('text-white');
+                btnLeft.classList.remove('text-gray-500');
+                btnRight.classList.remove('text-white');
+                btnRight.classList.add('text-gray-500');
+                content.innerHTML = kw1Content.left;
+            } else {
+                pill.style.left = '50%';
+                btnLeft.classList.remove('text-white');
+                btnLeft.classList.add('text-gray-500');
+                btnRight.classList.add('text-white');
+                btnRight.classList.remove('text-gray-500');
+                content.innerHTML = kw1Content.right;
+            }
+        }
+
+        // 4. Solution Tabs
+        function switchSolutionTab(tabName) {
+            const tabs = ['analysis', 'proposal'];
+            
+            tabs.forEach(t => {
+                const btn = document.getElementById(`tab-${t}`);
+                const content = document.getElementById(`content-${t}`);
+                
+                if (t === tabName) {
+                    // Active Styling
+                    btn.classList.add('bg-white', 'text-mk-orange', 'shadow-sm');
+                    btn.classList.remove('text-gray-500');
+                    content.classList.remove('hidden');
+                    
+                    // Trigger Radar animation if opening analysis
+                    if (t === 'analysis' && radarChartInstance) {
+                        radarChartInstance.reset();
+                        radarChartInstance.update();
+                    }
+                } else {
+                    // Inactive Styling
+                    btn.classList.remove('bg-white', 'text-mk-orange', 'shadow-sm');
+                    btn.classList.add('text-gray-500');
+                    content.classList.add('hidden');
+                }
+            });
+        }
+
+        // 5. Balance Game Logic
+        function playGame(choice) {
+            if (state.gamePlayed) return; // Prevent multiple clicks
+
+            const btnA = document.getElementById('btn-option-a');
+            const btnB = document.getElementById('btn-option-b');
+            const statA = document.getElementById('stat-a');
+            const statB = document.getElementById('stat-b');
+            const resultArea = document.getElementById('game-result');
+
+            state.gamePlayed = true;
+
+            // Visual feedback
+            if (choice === 'A') {
+                btnA.classList.add('border-blue-500', 'bg-gray-700');
+                btnB.classList.add('opacity-50');
+            } else {
+                btnB.classList.add('border-pink-500', 'bg-gray-700');
+                btnA.classList.add('opacity-50');
+            }
+
+            // Show Stats
+            statA.classList.remove('hidden');
+            statB.classList.remove('hidden');
+            resultArea.classList.remove('hidden');
+        }
+
+        // Mobile Menu Toggle
+        document.getElementById('mobile-menu-btn').addEventListener('click', function() {
+            const menu = document.getElementById('mobile-menu');
+            menu.classList.toggle('hidden');
+        });
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', () => {
+            initGaugeChart();
+            initRadarChart();
+            setKeywordTab(1, 'left'); // Init Keyword Tab
+        });
+
+    </script>
+</body>
+</html>
